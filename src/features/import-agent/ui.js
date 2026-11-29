@@ -142,18 +142,6 @@ export function importAgentWizard() {
             // The card must show a real status immediately: whether the pinned
             // model is stored on this browser does not depend on the session.
             this.initLocal();
-            // Visual preview route: `?mock=review` renders the review screen
-            // with mock data so a UI change can be checked without running a
-            // real extraction. No network, no auth, no patient data.
-            if (new URLSearchParams(window.location.search).get('mock') === 'review') {
-                this.$nextTick(() => this.seedMockPreview());
-            }
-        },
-
-        /** Seed the mock review state (see `mock-preview.js`). */
-        async seedMockPreview() {
-            const { seedMockReview } = await import('./mock-preview.js');
-            seedMockReview(this);
         },
 
         /** Page-entry hook, driven by main.js on navigate('import'). */

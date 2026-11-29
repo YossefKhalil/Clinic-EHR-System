@@ -134,9 +134,6 @@ function app() {
         // request from the previous user can never repopulate the next shell.
         sessionEpoch: 0,
         localeLabel: 'العربية',
-        // `?mock=review` preview route: renders the import review screen with
-        // mock data, without a session. Never touches real data.
-        mockPreview: false,
         
         loginForm: { identifier: '', password: '', remember: true },
         loginError: null,
@@ -348,14 +345,7 @@ function app() {
                 this.statsCardOpen = cards.stats;
                 this.financialCardOpen = cards.financial;
 
-                // Visual preview of the import review screen: `?mock=review`.
-                // UI-development tool only; a production build must never
-                // fabricate a super-admin shell from a query param.
-                if (import.meta.env.DEV && new URLSearchParams(window.location.search).get('mock') === 'review') {
-                    this.enterMockPreview();
-                }
-
-                if (this.isLoggedIn && !this.mockPreview) {
+                if (this.isLoggedIn) {
                     // A persisted session must land on the dashboard rather than
                     // back on the login screen, and a failed fetch must not leave
                     // the whole app stuck behind the page loader.
@@ -374,9 +364,6 @@ function app() {
         },
         
         updateAuthState() {
-            // The mock preview route owns its own shell state: a late auth
-            // event must not bounce the preview back to the login screen.
-            if (this.mockPreview) return;
             this.user = getCurrentUser();
             this.isLoggedIn = !!this.user;
             // One privileged role: a Super Admin. Everyone else is scoped by
@@ -475,23 +462,6 @@ function app() {
             this.loginForm = { identifier: '', password: '', remember: readRememberPreference() };
             this.loginError = null;
             this.loginLoading = false;
-        },
-
-        /**
-         * `?mock=review`: render the import review screen with mock data so
-         * the UI can be compared against the mockup without a session or a
-         * real extraction. It never reads or writes real data.
-         */
-        enterMockPreview() {
-            // Development-only: the production build must not expose the
-            // fake admin shell even if this method is called directly.
-            if (!import.meta.env.DEV) return;
-            this.mockPreview = true;
-            this.isLoggedIn = true;
-            this.isSuperAdmin = true;
-            this.user = { id: 'mock-user', email: 'mock@example.test' };
-            this.currentPage = 'import';
-            this.loading = false;
         },
 
         /**
