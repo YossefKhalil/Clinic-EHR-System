@@ -27,6 +27,8 @@ The AI import is the exception: the model runs in the browser on the clinic PC's
 
 > Clinic EHR was rebuilt from [BelalAhmed2214/health](https://github.com/BelalAhmed2214/health), a Laravel application. The clinic workflow and Bootstrap interface are preserved; the runtime is not.
 
+> **Demo branch.** The `demo` branch runs the whole interface with no backend: the patients, options, staff and a reviewable import job are seeded into `localStorage`, there is no login screen, and the import wizard uses a deterministic demo extractor instead of the model. Every edit is saved in the browser, and the user menu has **Reset demo data** to restore the seed. The `master` branch remains the production Supabase application.
+
 | Area | Details |
 | --- | --- |
 | **Status** | Core EHR stable · local AI import available |

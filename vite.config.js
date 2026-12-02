@@ -94,7 +94,7 @@ export default defineConfig({
   },
   server: {
     port: 3000,
-    open: true,
+    open: false,
     // The model runs on worker threads, which need SharedArrayBuffer. That
     // needs the page to be cross-origin isolated. `credentialless` keeps
     // cross-origin images (Cloudinary) loading without a CORP header.

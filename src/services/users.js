@@ -14,47 +14,19 @@ export async function getUsers() {
     return data;
 }
 
-// User writes go through a Supabase Edge Function so the service-role key
+// User writes go through the `manage-user` function so the service-role key
 // stays server-side and the Super Admin rule is enforced where the browser
-// cannot bypass it.
+// cannot bypass it. `functions.invoke` works both against Supabase and the
+// demo's local implementation.
 async function callManageUser(action, payload) {
-    const baseUrl = String(import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
-    if (!baseUrl) throw new Error('User management is not configured.');
+    const { data, error } = await supabase().functions.invoke('manage-user', {
+        body: { action, ...payload },
+    });
 
-    const token = (await supabase().auth.getSession()).data.session?.access_token;
-    if (!token) throw new Error('Your session has expired. Please sign in again.');
-
-    let response;
-    try {
-        response = await fetch(`${baseUrl}/functions/v1/manage-user`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify({ action, ...payload }),
-        });
-    } catch (error) {
-        // Browsers reduce CORS preflight failures, DNS errors and offline
-        // states to an opaque TypeError. Translate it into something the
-        // clinic staff can act on.
-        console.error('manage-user request failed:', error);
-        throw new Error('Could not reach the user service. Check your connection or contact the administrator.');
+    if (error) {
+        throw new Error(error.message || 'Could not reach the user service.');
     }
-
-    if (!response.ok) {
-        let message = `HTTP ${response.status}`;
-        try {
-            message = (await response.json()).error || message;
-        } catch {
-            // Non-JSON error page; keep the status text.
-        }
-        // A 401 here is usually a revoked or stale JWT; a re-login fixes it.
-        if (response.status === 401) message = 'Your session was rejected. Please sign in again.';
-        throw new Error(message);
-    }
-
-    return response.json();
+    return data;
 }
 
 export async function createUser({ email, password, name, is_super_admin, read_sections, write_sections }) {

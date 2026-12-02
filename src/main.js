@@ -38,6 +38,7 @@ import { importAgentWizard, importAgentEnter } from './features/import-agent/ui.
 import { modelCardState, modelCardMethods } from './features/import-agent/local/model-card.js';
 import { loadImportState, readImportToggle, writeImportToggle } from './services/import-flag.js';
 import { applyBootstrapDirectionToDocument, ensureBootstrapLinks } from './services/bootstrap-direction.js';
+import { resetDemoState } from './demo/store.js';
 import { GOVERNORATE_BY_ID_CODE, BORN_ABROAD_ID_CODE } from '@import-core/enums.js';
 
 // Read the saved language before Alpine starts, so the first paint already
@@ -497,6 +498,9 @@ function app() {
         async refreshImportResume() {
             this.importResumable = null;
             this.importOpenJobs = [];
+            // The wizard owns its own list; refresh it after a commit so a
+            // finished job disappears from "Imports you can continue".
+            await window.__iaWizard?.loadOpenJobs?.();
         },
 
         /** The open imports the drop-down shows (three, or all). */
@@ -706,6 +710,14 @@ function app() {
             } catch (error) {
                 console.error('Sign out failed:', error);
             }
+        },
+
+        /** The demo has no login: the menu resets the seeded data instead. */
+        resetDemo() {
+            if (!window.confirm(this.t('Reset the demo to its seeded data? All local changes will be lost.'))) {
+                return;
+            }
+            resetDemoState();
         },
         
         // Mobile menu: close the collapsed panel after a navigation click so

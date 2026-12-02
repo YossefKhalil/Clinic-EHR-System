@@ -18,6 +18,61 @@ let authenticated = true;
 // Client-side guard only; Cloudinary enforces the real limits server-side.
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
+// The demo branch has no Cloudinary account. Attachments are downscaled and
+// stored as data URLs inside the patient row, which is already persisted in
+// `localStorage` by the demo store.
+const LOCAL_UPLOADS = true;
+const LOCAL_MAX_BYTES = 1.5 * 1024 * 1024;
+
+function readAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('The file could not be read'));
+        reader.readAsDataURL(file);
+    });
+}
+
+async function uploadLocally(file, { onProgress = null } = {}) {
+    if (file.size > LOCAL_MAX_BYTES) {
+        throw new Error('This demo stores attachments in the browser; pick a file under 1.5 MB.');
+    }
+    const looksLikeRaster = isImageAttachment(file) || /\.(jpe?g|png|webp|bmp|avif)$/i.test(file.name || '');
+    let prepared = null;
+    if (looksLikeRaster) {
+        try {
+            const { compressImage } = await import('./image-compression.js');
+            prepared = await compressImage(file);
+        } catch {
+            prepared = null;
+        }
+    }
+    const uploadFile = prepared?.file || file;
+    const url = await readAsDataUrl(uploadFile);
+    onProgress?.(100);
+    const name = String(file.name || 'file');
+    const ext = name.includes('.') ? name.split('.').pop().toLowerCase() : '';
+    return {
+        // No public id: the UI then renders the stored data URL directly.
+        public_id: null,
+        url,
+        thumbnail_url: looksLikeRaster ? url : '',
+        preview_url: looksLikeRaster ? url : '',
+        name,
+        original_size: prepared?.originalSize ?? file.size,
+        size: uploadFile.size,
+        compressed: Boolean(prepared?.compressed),
+        width: prepared?.width ?? null,
+        height: prepared?.height ?? null,
+        mime: uploadFile.type || (looksLikeRaster ? 'image/*' : 'application/octet-stream'),
+        format: ext,
+        resource_type: looksLikeRaster ? 'image' : 'raw',
+        delivery_type: 'upload',
+        authenticated: false,
+        uploaded_at: new Date().toISOString(),
+    };
+}
+
 export async function initCloudinary() {
     cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || '';
     uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || '';
@@ -92,6 +147,9 @@ function enhancePdfError(error, context = 'upload') {
 // progress, which fetch cannot do without streams. Returns the trimmed
 // metadata shape stored on the patient row.
 export async function uploadAttachment(file, { folder = '', onProgress = null } = {}) {
+    if (LOCAL_UPLOADS) {
+        return uploadLocally(file, { onProgress });
+    }
     if (!isCloudinaryConfigured()) {
         throw new Error('File storage is not configured');
     }

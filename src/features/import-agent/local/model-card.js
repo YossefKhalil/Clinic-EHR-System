@@ -12,8 +12,10 @@ import { LIMITS } from '@import-core/limits.js';
 import { clampLocalConfig, localModelIdentity } from '@import-core/local-runtime.js';
 import { MODEL_MANIFEST, MODEL_URLS } from './manifest.js';
 
+// Demo build: report the deterministic extractor as a ready engine, so the
+// card does not offer a 1.1 GB model download the demo does not use.
 function loadRuntime() {
-    return import('./runtime.js');
+    return import('../../../demo/runtime.js');
 }
 
 function loadStore() {

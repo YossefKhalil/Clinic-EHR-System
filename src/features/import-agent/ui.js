@@ -30,13 +30,15 @@ import { localModelIdentity } from '@import-core/local-runtime.js';
 let runtimeModulePromise = null;
 let extractModulePromise = null;
 
+// Demo build: the model is replaced by the deterministic demo extractor. The
+// pump, the review pipeline and the commit plan are unchanged.
 function loadRuntime() {
-    runtimeModulePromise ??= import('./local/runtime.js');
+    runtimeModulePromise ??= import('../../demo/extract.js').then((mod) => ({ localEngine: mod.demoEngine }));
     return runtimeModulePromise;
 }
 
 function loadExtract() {
-    extractModulePromise ??= import('./local/extract.js');
+    extractModulePromise ??= import('../../demo/extract.js');
     return extractModulePromise;
 }
 
@@ -220,7 +222,7 @@ export function importAgentWizard() {
         job: null,
         jobStatus: '',
         banners: [],
-        progress: { done: 0, total: 0, failed: 0, truncated: 0, nextLabel: '', tokens: null },
+        progress: { done: 0, total: 0, failed: 0, truncated: 0, nextLabel: '', tokens: { in: 0, out: 0, cap: null } },
         cancelRequested: false,
         pumpActive: false,
         // A new resume abandons the previous loop and its heartbeat.
@@ -571,7 +573,9 @@ export function importAgentWizard() {
                 failed: progress.failed ?? 0,
                 truncated: progress.truncated ?? 0,
                 nextLabel: progress.next_label ?? '',
-                tokens: null,
+                // The loading template reads `progress.tokens.in` even while
+                // its token bar is hidden, so keep the shape non-null.
+                tokens: progress.tokens ?? { in: 0, out: 0, cap: null },
             };
         },
 
@@ -848,7 +852,7 @@ export function importAgentWizard() {
             this.showMore = false;
             this.banners = [];
             this.errorBanner = null;
-            this.progress = { done: 0, total: 0, failed: 0, truncated: 0, nextLabel: '', tokens: null };
+            this.progress = { done: 0, total: 0, failed: 0, truncated: 0, nextLabel: '', tokens: { in: 0, out: 0, cap: null } };
             this.selected = [];
             this.expandedRowId = null;
             this.strip = null;
