@@ -8,7 +8,7 @@
 
 **A serverless electronic health record system for multi-section clinics.**
 
-[Live demo](https://clinc-ehr.pages.dev) · [Screenshots](#screenshots) · [Features](#features) · [AI import](#ai-assisted-patient-import) · [Architecture](#architecture) · [Getting started](#getting-started)
+[Live demo](https://demo.clinc-ehr.pages.dev) · [Screenshots](#screenshots) · [Features](#features) · [AI import](#ai-assisted-patient-import) · [Architecture](#architecture) · [Getting started](#getting-started)
 
 [![CI](https://github.com/YossefKhalil/Clinic-EHR-System/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/YossefKhalil/Clinic-EHR-System/actions/workflows/ci.yml)
 [![Live demo](https://img.shields.io/badge/live_demo-clinc--ehr.pages.dev-2ea44f?style=flat-square)](https://clinc-ehr.pages.dev)
